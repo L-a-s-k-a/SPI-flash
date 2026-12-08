@@ -1,0 +1,171 @@
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"led_matrix.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/drivers/led_matrix/led_matrix.c"
+  20              		.section	.text.P10_SetPixel,"ax",%progbits
+  21              		.align	1
+  22              		.global	P10_SetPixel
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	P10_SetPixel:
+  28              	.LVL0:
+  29              	.LFB0:
+   1:Core/drivers/led_matrix/led_matrix.c **** #include "led_matrix.h"
+   2:Core/drivers/led_matrix/led_matrix.c **** 
+   3:Core/drivers/led_matrix/led_matrix.c **** Matrix_Data matrix_data ={
+   4:Core/drivers/led_matrix/led_matrix.c ****     .x_byte_pos = 0xFF,
+   5:Core/drivers/led_matrix/led_matrix.c **** };
+   6:Core/drivers/led_matrix/led_matrix.c **** 
+   7:Core/drivers/led_matrix/led_matrix.c **** 
+   8:Core/drivers/led_matrix/led_matrix.c **** /* X max = 32, Y max = 16
+   9:Core/drivers/led_matrix/led_matrix.c ****  * 1 - led off; 0 - led on;
+  10:Core/drivers/led_matrix/led_matrix.c ****  * A = 0 B = 0 -> top line 
+  11:Core/drivers/led_matrix/led_matrix.c ****  * A = 0 B = 1 -> second line
+  12:Core/drivers/led_matrix/led_matrix.c ****  * A = 1 B = 0 -> third line
+  13:Core/drivers/led_matrix/led_matrix.c ****  * A = 1 B = 1 -> bottom line
+  14:Core/drivers/led_matrix/led_matrix.c ****  */
+  15:Core/drivers/led_matrix/led_matrix.c **** void P10_SetPixel(Pixel pix, uint8_t *frame16){
+  30              		.loc 1 15 47 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 15 47 is_stmt 0 view .LVU1
+  35 0000 00B5     		push	{lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+  38              		.cfi_offset 14, -4
+  39 0002 83B0     		sub	sp, sp, #12
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 16
+  42 0004 ADF80400 		strh	r0, [sp, #4]	@ movhi
+  16:Core/drivers/led_matrix/led_matrix.c ****     uint8_t ix = pix.x / 8;
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s 			page 2
+
+
+  43              		.loc 1 16 5 is_stmt 1 view .LVU2
+  44              		.loc 1 16 21 is_stmt 0 view .LVU3
+  45 0008 9DF80430 		ldrb	r3, [sp, #4]	@ zero_extendqisi2
+  46              		.loc 1 16 13 view .LVU4
+  47 000c 4FEAD30E 		lsr	lr, r3, #3
+  48              	.LVL1:
+  17:Core/drivers/led_matrix/led_matrix.c ****     uint8_t jx = pix.x % 8;
+  49              		.loc 1 17 5 is_stmt 1 view .LVU5
+  50              		.loc 1 17 13 is_stmt 0 view .LVU6
+  51 0010 03F00703 		and	r3, r3, #7
+  52              	.LVL2:
+  18:Core/drivers/led_matrix/led_matrix.c ****     uint8_t iy = pix.y / 4;
+  53              		.loc 1 18 5 is_stmt 1 view .LVU7
+  54              		.loc 1 18 21 is_stmt 0 view .LVU8
+  55 0014 9DF80520 		ldrb	r2, [sp, #5]	@ zero_extendqisi2
+  56              		.loc 1 18 13 view .LVU9
+  57 0018 9008     		lsrs	r0, r2, #2
+  58              	.LVL3:
+  19:Core/drivers/led_matrix/led_matrix.c ****     uint8_t jy = pix.y % 4;
+  59              		.loc 1 19 5 is_stmt 1 view .LVU10
+  60              		.loc 1 19 13 is_stmt 0 view .LVU11
+  61 001a 02F0030C 		and	ip, r2, #3
+  62              	.LVL4:
+  20:Core/drivers/led_matrix/led_matrix.c ****     matrix_data.x_byte_pos = jx;
+  63              		.loc 1 20 5 is_stmt 1 view .LVU12
+  64              		.loc 1 20 28 is_stmt 0 view .LVU13
+  65 001e 0B4A     		ldr	r2, .L3
+  66 0020 9374     		strb	r3, [r2, #18]
+  21:Core/drivers/led_matrix/led_matrix.c ****     matrix_data.y_byte_pos = jy;
+  67              		.loc 1 21 5 is_stmt 1 view .LVU14
+  68              		.loc 1 21 28 is_stmt 0 view .LVU15
+  69 0022 82F813C0 		strb	ip, [r2, #19]
+  22:Core/drivers/led_matrix/led_matrix.c ****     matrix_data.x_axis = (Vert_Lines)ix;
+  70              		.loc 1 22 5 is_stmt 1 view .LVU16
+  71              		.loc 1 22 24 is_stmt 0 view .LVU17
+  72 0026 82F811E0 		strb	lr, [r2, #17]
+  23:Core/drivers/led_matrix/led_matrix.c ****     matrix_data.y_axis = (Hori_Lines)iy;
+  73              		.loc 1 23 5 is_stmt 1 view .LVU18
+  74              		.loc 1 23 24 is_stmt 0 view .LVU19
+  75 002a 1074     		strb	r0, [r2, #16]
+  24:Core/drivers/led_matrix/led_matrix.c **** 
+  25:Core/drivers/led_matrix/led_matrix.c ****     frame16[ix * 4 + iy] &= ~(1 << (7 - jx));
+  76              		.loc 1 25 5 is_stmt 1 view .LVU20
+  77              		.loc 1 25 12 is_stmt 0 view .LVU21
+  78 002c 00EB8E00 		add	r0, r0, lr, lsl #2
+  79              	.LVL5:
+  80              		.loc 1 25 12 view .LVU22
+  81 0030 11F800C0 		ldrb	ip, [r1, r0]	@ zero_extendqisi2
+  82              	.LVL6:
+  83              		.loc 1 25 39 view .LVU23
+  84 0034 C3F10702 		rsb	r2, r3, #7
+  85              		.loc 1 25 33 view .LVU24
+  86 0038 0123     		movs	r3, #1
+  87              	.LVL7:
+  88              		.loc 1 25 33 view .LVU25
+  89 003a 9340     		lsls	r3, r3, r2
+  90              		.loc 1 25 26 view .LVU26
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s 			page 3
+
+
+  91 003c DB43     		mvns	r3, r3
+  92 003e 5BB2     		sxtb	r3, r3
+  93 0040 0CEA0303 		and	r3, ip, r3
+  94 0044 0B54     		strb	r3, [r1, r0]
+  95              	.LVL8:
+  26:Core/drivers/led_matrix/led_matrix.c **** }...
+  96              		.loc 1 26 1 view .LVU27
+  97 0046 03B0     		add	sp, sp, #12
+  98              	.LCFI2:
+  99              		.cfi_def_cfa_offset 4
+ 100              		@ sp needed
+ 101 0048 5DF804FB 		ldr	pc, [sp], #4
+ 102              	.LVL9:
+ 103              	.L4:
+ 104              		.loc 1 26 1 view .LVU28
+ 105              		.align	2
+ 106              	.L3:
+ 107 004c 00000000 		.word	matrix_data
+ 108              		.cfi_endproc
+ 109              	.LFE0:
+ 111              		.global	matrix_data
+ 112              		.section	.data.matrix_data,"aw"
+ 113              		.align	2
+ 116              	matrix_data:
+ 117 0000 00000000 		.space	18
+ 117      00000000 
+ 117      00000000 
+ 117      00000000 
+ 117      0000
+ 118 0012 FF       		.byte	-1
+ 119 0013 000000   		.space	3
+ 120              		.text
+ 121              	.Letext0:
+ 122              		.file 2 "C:/Programm/tools/xpack-arm-none-eabi-gcc-14.2.1-1.1/arm-none-eabi/include/machine/_defau
+ 123              		.file 3 "C:/Programm/tools/xpack-arm-none-eabi-gcc-14.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 124              		.file 4 "Core/drivers/led_matrix/led_matrix.h"
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 led_matrix.c
+C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s:21     .text.P10_SetPixel:00000000 $t
+C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s:27     .text.P10_SetPixel:00000000 P10_SetPixel
+C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s:107    .text.P10_SetPixel:0000004c $d
+C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s:116    .data.matrix_data:00000000 matrix_data
+C:\Users\Asus\AppData\Local\Temp\ccgIIC2e.s:113    .data.matrix_data:00000000 $d
+
+NO UNDEFINED SYMBOLS

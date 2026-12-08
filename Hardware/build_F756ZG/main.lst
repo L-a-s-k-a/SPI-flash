@@ -1,0 +1,675 @@
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 1
+
+
+   1              		.cpu cortex-m7
+   2              		.arch armv7e-m
+   3              		.fpu fpv5-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/src/main.c"
+  20              		.section	.text.SPI1_TransmitByte,"ax",%progbits
+  21              		.align	1
+  22              		.global	SPI1_TransmitByte
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	SPI1_TransmitByte:
+  28              	.LFB144:
+   1:Core/src/main.c **** #include "main.h"
+   2:Core/src/main.c **** 
+   3:Core/src/main.c **** void P10_WritePixel(uint8_t *frame);
+   4:Core/src/main.c **** void P10_TestPixel(void);
+   5:Core/src/main.c **** void SPI1_TransmitByte(uint8_t data);
+   6:Core/src/main.c **** 
+   7:Core/src/main.c **** Pixel pixel = {
+   8:Core/src/main.c ****     .x = 0,
+   9:Core/src/main.c ****     .y = 0
+  10:Core/src/main.c **** };
+  11:Core/src/main.c **** 
+  12:Core/src/main.c **** int main(void)
+  13:Core/src/main.c **** {
+  14:Core/src/main.c ****     init_config.PSC = 216;
+  15:Core/src/main.c ****     init_config.ARR = 1000;
+  16:Core/src/main.c ****     SystemClock_Config();
+  17:Core/src/main.c ****     
+  18:Core/src/main.c ****     GPIO_Config();
+  19:Core/src/main.c ****     SPI1_Init();
+  20:Core/src/main.c **** 
+  21:Core/src/main.c ****     GPIOG->BSRR = 0;
+  22:Core/src/main.c ****     P10_TestPixel();
+  23:Core/src/main.c **** 
+  24:Core/src/main.c ****     while (1)
+  25:Core/src/main.c ****     {
+  26:Core/src/main.c ****         pixel.x = matrix_data.x_check;
+  27:Core/src/main.c ****         pixel.y = matrix_data.y_check;
+  28:Core/src/main.c ****         P10_SetPixel(pixel, matrix_data.frame16);
+  29:Core/src/main.c ****         // P10_WritePixel(matrix_data.frame16);
+  30:Core/src/main.c ****     }
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 2
+
+
+  31:Core/src/main.c **** }
+  32:Core/src/main.c **** 
+  33:Core/src/main.c **** void P10_WritePixel(uint8_t *frame){
+  34:Core/src/main.c ****     /* Disable display during data transfer */
+  35:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+  36:Core/src/main.c **** 
+  37:Core/src/main.c ****     switch(matrix_data.y_axis){
+  38:Core/src/main.c ****         case TOP_HOR:
+  39:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+  40:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+  41:Core/src/main.c ****             break;
+  42:Core/src/main.c ****         case SECOND_HOR:
+  43:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+  44:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+  45:Core/src/main.c ****             break;
+  46:Core/src/main.c ****         case THIRD_HOR:
+  47:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+  48:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+  49:Core/src/main.c ****             break;
+  50:Core/src/main.c ****         case BOTTOM_HOR:
+  51:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+  52:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+  53:Core/src/main.c ****             break;
+  54:Core/src/main.c ****     }
+  55:Core/src/main.c **** 
+  56:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+  57:Core/src/main.c ****     {
+  58:Core/src/main.c ****         SPI1_TransmitByte(frame[i]);
+  59:Core/src/main.c ****     }
+  60:Core/src/main.c ****     /* Latch data: rising edge */
+  61:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+  62:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+  63:Core/src/main.c **** 
+  64:Core/src/main.c ****     /* Enable display */
+  65:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+  66:Core/src/main.c **** }
+  67:Core/src/main.c **** 
+  68:Core/src/main.c **** /*
+  69:Core/src/main.c **** CLK	        PA5 (SPI1 SCK)
+  70:Core/src/main.c **** R	        PA7 (SPI1 MOSI)
+  71:Core/src/main.c **** SCLK(LAT)   PG10 Legasy PB0
+  72:Core/src/main.c **** OE	        PG11 Legasy PB1
+  73:Core/src/main.c **** A	        PG12 Legasy PB2
+  74:Core/src/main.c **** B	        PG13 Legasy PB10
+  75:Core/src/main.c **** */
+  76:Core/src/main.c **** void P10_TestPixel(void)
+  77:Core/src/main.c **** {
+  78:Core/src/main.c ****     /*
+  79:Core/src/main.c ****      * 128 bits = 16 bytes.
+  80:Core/src/main.c ****      * 1 pixel ON, all other pixels OFF.
+  81:Core/src/main.c ****      *
+  82:Core/src/main.c ****      * Output LOW  -> LED ON
+  83:Core/src/main.c ****      * Output HIGH -> LED OFF
+  84:Core/src/main.c ****      */
+  85:Core/src/main.c **** 
+  86:Core/src/main.c ****     const uint8_t data[16] =
+  87:Core/src/main.c ****     {
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 3
+
+
+  88:Core/src/main.c ****         0x7F, 0x7F, 0xFF, 0xFF,
+  89:Core/src/main.c ****         0xFF, 0xFF, 0xFF, 0xFF,
+  90:Core/src/main.c ****         0xFF, 0xFF, 0xFF, 0xFF,
+  91:Core/src/main.c ****         0xFF, 0xFF, 0xFF, 0xFF
+  92:Core/src/main.c ****     };
+  93:Core/src/main.c **** 
+  94:Core/src/main.c ****     /* Disable display during data transfer */
+  95:Core/src/main.c **** 
+  96:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+  97:Core/src/main.c **** 
+  98:Core/src/main.c ****     /* Select scan address 00 */
+  99:Core/src/main.c **** 
+ 100:Core/src/main.c ****     GPIOG->BSRR = (1U << (12U + 16U));
+ 101:Core/src/main.c ****     GPIOG->BSRR = (1U << (13U + 16U));
+ 102:Core/src/main.c **** 
+ 103:Core/src/main.c ****     /* Send 128 bits */
+ 104:Core/src/main.c **** 
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 106:Core/src/main.c ****     {
+ 107:Core/src/main.c ****         SPI1_TransmitByte(data[i]);
+ 108:Core/src/main.c ****     }
+ 109:Core/src/main.c **** 
+ 110:Core/src/main.c ****     /* Latch data: rising edge */
+ 111:Core/src/main.c **** 
+ 112:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+ 113:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+ 114:Core/src/main.c **** 
+ 115:Core/src/main.c ****     /* Enable display */
+ 116:Core/src/main.c **** 
+ 117:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+ 118:Core/src/main.c **** }
+ 119:Core/src/main.c **** 
+ 120:Core/src/main.c **** void SPI1_TransmitByte(uint8_t data)
+ 121:Core/src/main.c **** {
+  29              		.loc 1 121 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  34              	.LVL0:
+  35              	.L2:
+ 122:Core/src/main.c ****     /* Wait until transmit buffer is empty */
+ 123:Core/src/main.c **** 
+ 124:Core/src/main.c ****     while (!(SPI1->SR & SPI_SR_TXE))
+ 125:Core/src/main.c ****     {
+ 126:Core/src/main.c ****     }
+  36              		.loc 1 126 5 view .LVU1
+ 124:Core/src/main.c ****     {
+  37              		.loc 1 124 12 discriminator 1 view .LVU2
+ 124:Core/src/main.c ****     {
+  38              		.loc 1 124 18 is_stmt 0 discriminator 1 view .LVU3
+  39 0000 064B     		ldr	r3, .L4
+  40 0002 9B68     		ldr	r3, [r3, #8]
+ 124:Core/src/main.c ****     {
+  41              		.loc 1 124 12 discriminator 1 view .LVU4
+  42 0004 13F0020F 		tst	r3, #2
+  43 0008 FAD0     		beq	.L2
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 4
+
+
+ 127:Core/src/main.c **** 
+ 128:Core/src/main.c ****     /* Write data */
+ 129:Core/src/main.c **** 
+ 130:Core/src/main.c ****     *(__IO uint8_t *)&SPI1->DR = data;
+  44              		.loc 1 130 5 is_stmt 1 view .LVU5
+  45              		.loc 1 130 32 is_stmt 0 view .LVU6
+  46 000a 044B     		ldr	r3, .L4
+  47 000c 1873     		strb	r0, [r3, #12]
+ 131:Core/src/main.c **** 
+ 132:Core/src/main.c ****     /* Wait until transmission is complete */
+ 133:Core/src/main.c **** 
+ 134:Core/src/main.c ****     while (SPI1->SR & SPI_SR_BSY)
+  48              		.loc 1 134 5 is_stmt 1 view .LVU7
+  49              	.L3:
+ 135:Core/src/main.c ****     {
+ 136:Core/src/main.c ****     }
+  50              		.loc 1 136 5 view .LVU8
+ 134:Core/src/main.c ****     {
+  51              		.loc 1 134 12 discriminator 1 view .LVU9
+ 134:Core/src/main.c ****     {
+  52              		.loc 1 134 16 is_stmt 0 discriminator 1 view .LVU10
+  53 000e 034B     		ldr	r3, .L4
+  54 0010 9B68     		ldr	r3, [r3, #8]
+ 134:Core/src/main.c ****     {
+  55              		.loc 1 134 12 discriminator 1 view .LVU11
+  56 0012 13F0800F 		tst	r3, #128
+  57 0016 FAD1     		bne	.L3
+ 137:Core/src/main.c **** }...
+  58              		.loc 1 137 1 view .LVU12
+  59 0018 7047     		bx	lr
+  60              	.L5:
+  61 001a 00BF     		.align	2
+  62              	.L4:
+  63 001c 00300140 		.word	1073819648
+  64              		.cfi_endproc
+  65              	.LFE144:
+  67              		.section	.text.P10_WritePixel,"ax",%progbits
+  68              		.align	1
+  69              		.global	P10_WritePixel
+  70              		.syntax unified
+  71              		.thumb
+  72              		.thumb_func
+  74              	P10_WritePixel:
+  75              	.LVL1:
+  76              	.LFB142:
+  33:Core/src/main.c **** void P10_WritePixel(uint8_t *frame){
+  77              		.loc 1 33 36 is_stmt 1 view -0
+  78              		.cfi_startproc
+  79              		@ args = 0, pretend = 0, frame = 0
+  80              		@ frame_needed = 0, uses_anonymous_args = 0
+  33:Core/src/main.c **** void P10_WritePixel(uint8_t *frame){
+  81              		.loc 1 33 36 is_stmt 0 view .LVU14
+  82 0000 38B5     		push	{r3, r4, r5, lr}
+  83              	.LCFI0:
+  84              		.cfi_def_cfa_offset 16
+  85              		.cfi_offset 3, -16
+  86              		.cfi_offset 4, -12
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 5
+
+
+  87              		.cfi_offset 5, -8
+  88              		.cfi_offset 14, -4
+  89 0002 0546     		mov	r5, r0
+  35:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+  90              		.loc 1 35 5 is_stmt 1 view .LVU15
+  35:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+  91              		.loc 1 35 17 is_stmt 0 view .LVU16
+  92 0004 1E4B     		ldr	r3, .L17
+  93 0006 4FF00062 		mov	r2, #134217728
+  94 000a 9A61     		str	r2, [r3, #24]
+  37:Core/src/main.c ****     switch(matrix_data.y_axis){
+  95              		.loc 1 37 5 is_stmt 1 view .LVU17
+  37:Core/src/main.c ****     switch(matrix_data.y_axis){
+  96              		.loc 1 37 23 is_stmt 0 view .LVU18
+  97 000c 1D4B     		ldr	r3, .L17+4
+  98 000e 1B7C     		ldrb	r3, [r3, #16]	@ zero_extendqisi2
+  37:Core/src/main.c ****     switch(matrix_data.y_axis){
+  99              		.loc 1 37 5 view .LVU19
+ 100 0010 032B     		cmp	r3, #3
+ 101 0012 0AD8     		bhi	.L7
+ 102 0014 DFE803F0 		tbb	[pc, r3]
+ 103              	.L9:
+ 104 0018 02       		.byte	(.L12-.L9)/2
+ 105 0019 0B       		.byte	(.L11-.L9)/2
+ 106 001a 13       		.byte	(.L10-.L9)/2
+ 107 001b 1B       		.byte	(.L8-.L9)/2
+ 108              		.p2align 1
+ 109              	.L12:
+  39:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+ 110              		.loc 1 39 13 is_stmt 1 view .LVU20
+  39:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+ 111              		.loc 1 39 25 is_stmt 0 view .LVU21
+ 112 001c 184B     		ldr	r3, .L17
+ 113 001e 4FF08052 		mov	r2, #268435456
+ 114 0022 9A61     		str	r2, [r3, #24]
+  40:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+ 115              		.loc 1 40 13 is_stmt 1 view .LVU22
+  40:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+ 116              		.loc 1 40 25 is_stmt 0 view .LVU23
+ 117 0024 4FF00052 		mov	r2, #536870912
+ 118 0028 9A61     		str	r2, [r3, #24]
+  41:Core/src/main.c ****             break;
+ 119              		.loc 1 41 13 is_stmt 1 view .LVU24
+ 120              	.L7:
+  33:Core/src/main.c **** void P10_WritePixel(uint8_t *frame){
+ 121              		.loc 1 33 36 is_stmt 0 view .LVU25
+ 122 002a 0024     		movs	r4, #0
+ 123 002c 1BE0     		b	.L13
+ 124              	.L11:
+  43:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+ 125              		.loc 1 43 13 is_stmt 1 view .LVU26
+  43:Core/src/main.c ****             GPIOG->BSRR = (1U << (12U + 16U));
+ 126              		.loc 1 43 25 is_stmt 0 view .LVU27
+ 127 002e 144B     		ldr	r3, .L17
+ 128 0030 4FF08052 		mov	r2, #268435456
+ 129 0034 9A61     		str	r2, [r3, #24]
+  44:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 6
+
+
+ 130              		.loc 1 44 13 is_stmt 1 view .LVU28
+  44:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+ 131              		.loc 1 44 25 is_stmt 0 view .LVU29
+ 132 0036 4FF40052 		mov	r2, #8192
+ 133 003a 9A61     		str	r2, [r3, #24]
+  45:Core/src/main.c ****             break;
+ 134              		.loc 1 45 13 is_stmt 1 view .LVU30
+ 135 003c F5E7     		b	.L7
+ 136              	.L10:
+  47:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+ 137              		.loc 1 47 13 view .LVU31
+  47:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+ 138              		.loc 1 47 25 is_stmt 0 view .LVU32
+ 139 003e 104B     		ldr	r3, .L17
+ 140 0040 4FF48052 		mov	r2, #4096
+ 141 0044 9A61     		str	r2, [r3, #24]
+  48:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+ 142              		.loc 1 48 13 is_stmt 1 view .LVU33
+  48:Core/src/main.c ****             GPIOG->BSRR = (1U << (13U + 16U));
+ 143              		.loc 1 48 25 is_stmt 0 view .LVU34
+ 144 0046 4FF00052 		mov	r2, #536870912
+ 145 004a 9A61     		str	r2, [r3, #24]
+  49:Core/src/main.c ****             break;
+ 146              		.loc 1 49 13 is_stmt 1 view .LVU35
+ 147 004c EDE7     		b	.L7
+ 148              	.L8:
+  51:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+ 149              		.loc 1 51 13 view .LVU36
+  51:Core/src/main.c ****             GPIOG->BSRR = (1U << 12U);
+ 150              		.loc 1 51 25 is_stmt 0 view .LVU37
+ 151 004e 0C4B     		ldr	r3, .L17
+ 152 0050 4FF48052 		mov	r2, #4096
+ 153 0054 9A61     		str	r2, [r3, #24]
+  52:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+ 154              		.loc 1 52 13 is_stmt 1 view .LVU38
+  52:Core/src/main.c ****             GPIOG->BSRR = (1U << 13U);
+ 155              		.loc 1 52 25 is_stmt 0 view .LVU39
+ 156 0056 4FF40052 		mov	r2, #8192
+ 157 005a 9A61     		str	r2, [r3, #24]
+  53:Core/src/main.c ****             break;
+ 158              		.loc 1 53 13 is_stmt 1 view .LVU40
+ 159 005c E5E7     		b	.L7
+ 160              	.LVL2:
+ 161              	.L14:
+ 162              	.LBB2:
+  58:Core/src/main.c ****         SPI1_TransmitByte(frame[i]);
+ 163              		.loc 1 58 9 view .LVU41
+ 164 005e 285D     		ldrb	r0, [r5, r4]	@ zero_extendqisi2
+ 165 0060 FFF7FEFF 		bl	SPI1_TransmitByte
+ 166              	.LVL3:
+  56:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 167              		.loc 1 56 36 discriminator 3 view .LVU42
+ 168 0064 0134     		adds	r4, r4, #1
+ 169              	.LVL4:
+ 170              	.L13:
+  56:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 171              		.loc 1 56 28 discriminator 1 view .LVU43
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 7
+
+
+ 172 0066 0F2C     		cmp	r4, #15
+ 173 0068 F9D9     		bls	.L14
+ 174              	.LBE2:
+  61:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+ 175              		.loc 1 61 5 view .LVU44
+  61:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+ 176              		.loc 1 61 17 is_stmt 0 view .LVU45
+ 177 006a 054B     		ldr	r3, .L17
+ 178 006c 4FF08062 		mov	r2, #67108864
+ 179 0070 9A61     		str	r2, [r3, #24]
+  62:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+ 180              		.loc 1 62 5 is_stmt 1 view .LVU46
+  62:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+ 181              		.loc 1 62 17 is_stmt 0 view .LVU47
+ 182 0072 4FF48062 		mov	r2, #1024
+ 183 0076 9A61     		str	r2, [r3, #24]
+  65:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+ 184              		.loc 1 65 5 is_stmt 1 view .LVU48
+  65:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+ 185              		.loc 1 65 17 is_stmt 0 view .LVU49
+ 186 0078 4FF40062 		mov	r2, #2048
+ 187 007c 9A61     		str	r2, [r3, #24]
+  66:Core/src/main.c **** }
+ 188              		.loc 1 66 1 view .LVU50
+ 189 007e 38BD     		pop	{r3, r4, r5, pc}
+ 190              	.LVL5:
+ 191              	.L18:
+  66:Core/src/main.c **** }
+ 192              		.loc 1 66 1 view .LVU51
+ 193              		.align	2
+ 194              	.L17:
+ 195 0080 00180240 		.word	1073879040
+ 196 0084 00000000 		.word	matrix_data
+ 197              		.cfi_endproc
+ 198              	.LFE142:
+ 200              		.section	.rodata.P10_TestPixel.str1.4,"aMS",%progbits,1
+ 201              		.align	2
+ 202              	.LC0:
+ 203 0000 7F7FFFFF 		.ascii	"\177\177\377\377\377\377\377\377\377\377\377\377\377"
+ 203      FFFFFFFF 
+ 203      FFFFFFFF 
+ 203      FF
+ 204 000d FFFFFF00 		.ascii	"\377\377\377\000"
+ 205              		.section	.text.P10_TestPixel,"ax",%progbits
+ 206              		.align	1
+ 207              		.global	P10_TestPixel
+ 208              		.syntax unified
+ 209              		.thumb
+ 210              		.thumb_func
+ 212              	P10_TestPixel:
+ 213              	.LFB143:
+  77:Core/src/main.c **** {
+ 214              		.loc 1 77 1 is_stmt 1 view -0
+ 215              		.cfi_startproc
+ 216              		@ args = 0, pretend = 0, frame = 16
+ 217              		@ frame_needed = 0, uses_anonymous_args = 0
+ 218 0000 10B5     		push	{r4, lr}
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 8
+
+
+ 219              	.LCFI1:
+ 220              		.cfi_def_cfa_offset 8
+ 221              		.cfi_offset 4, -8
+ 222              		.cfi_offset 14, -4
+ 223 0002 84B0     		sub	sp, sp, #16
+ 224              	.LCFI2:
+ 225              		.cfi_def_cfa_offset 24
+  86:Core/src/main.c ****     const uint8_t data[16] =
+ 226              		.loc 1 86 5 view .LVU53
+  86:Core/src/main.c ****     const uint8_t data[16] =
+ 227              		.loc 1 86 19 is_stmt 0 view .LVU54
+ 228 0004 134B     		ldr	r3, .L23
+ 229 0006 0FCB     		ldm	r3, {r0, r1, r2, r3}
+ 230 0008 04AC     		add	r4, sp, #16
+ 231 000a 04E90F00 		stmdb	r4, {r0, r1, r2, r3}
+  96:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+ 232              		.loc 1 96 5 is_stmt 1 view .LVU55
+  96:Core/src/main.c ****     GPIOG->BSRR = (1U << (11U + 16U));
+ 233              		.loc 1 96 17 is_stmt 0 view .LVU56
+ 234 000e 124B     		ldr	r3, .L23+4
+ 235 0010 4FF00062 		mov	r2, #134217728
+ 236 0014 9A61     		str	r2, [r3, #24]
+ 100:Core/src/main.c ****     GPIOG->BSRR = (1U << (12U + 16U));
+ 237              		.loc 1 100 5 is_stmt 1 view .LVU57
+ 100:Core/src/main.c ****     GPIOG->BSRR = (1U << (12U + 16U));
+ 238              		.loc 1 100 17 is_stmt 0 view .LVU58
+ 239 0016 4FF08052 		mov	r2, #268435456
+ 240 001a 9A61     		str	r2, [r3, #24]
+ 101:Core/src/main.c ****     GPIOG->BSRR = (1U << (13U + 16U));
+ 241              		.loc 1 101 5 is_stmt 1 view .LVU59
+ 101:Core/src/main.c ****     GPIOG->BSRR = (1U << (13U + 16U));
+ 242              		.loc 1 101 17 is_stmt 0 view .LVU60
+ 243 001c 4FF00052 		mov	r2, #536870912
+ 244 0020 9A61     		str	r2, [r3, #24]
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 245              		.loc 1 105 5 is_stmt 1 view .LVU61
+ 246              	.LBB3:
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 247              		.loc 1 105 10 view .LVU62
+ 248              	.LVL6:
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 249              		.loc 1 105 19 is_stmt 0 view .LVU63
+ 250 0022 0024     		movs	r4, #0
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 251              		.loc 1 105 5 view .LVU64
+ 252 0024 07E0     		b	.L20
+ 253              	.LVL7:
+ 254              	.L21:
+ 107:Core/src/main.c ****         SPI1_TransmitByte(data[i]);
+ 255              		.loc 1 107 9 is_stmt 1 view .LVU65
+ 107:Core/src/main.c ****         SPI1_TransmitByte(data[i]);
+ 256              		.loc 1 107 31 is_stmt 0 view .LVU66
+ 257 0026 04F11003 		add	r3, r4, #16
+ 258 002a 6B44     		add	r3, sp, r3
+ 107:Core/src/main.c ****         SPI1_TransmitByte(data[i]);
+ 259              		.loc 1 107 9 view .LVU67
+ 260 002c 13F8100C 		ldrb	r0, [r3, #-16]	@ zero_extendqisi2
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 9
+
+
+ 261 0030 FFF7FEFF 		bl	SPI1_TransmitByte
+ 262              	.LVL8:
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 263              		.loc 1 105 36 is_stmt 1 discriminator 3 view .LVU68
+ 264 0034 0134     		adds	r4, r4, #1
+ 265              	.LVL9:
+ 266              	.L20:
+ 105:Core/src/main.c ****     for (uint32_t i = 0; i < 16U; i++)
+ 267              		.loc 1 105 28 discriminator 1 view .LVU69
+ 268 0036 0F2C     		cmp	r4, #15
+ 269 0038 F5D9     		bls	.L21
+ 270              	.LBE3:
+ 112:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+ 271              		.loc 1 112 5 view .LVU70
+ 112:Core/src/main.c ****     GPIOG->BSRR = (1U << (10U + 16U));
+ 272              		.loc 1 112 17 is_stmt 0 view .LVU71
+ 273 003a 074B     		ldr	r3, .L23+4
+ 274 003c 4FF08062 		mov	r2, #67108864
+ 275 0040 9A61     		str	r2, [r3, #24]
+ 113:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+ 276              		.loc 1 113 5 is_stmt 1 view .LVU72
+ 113:Core/src/main.c ****     GPIOG->BSRR = (1U << 10U);
+ 277              		.loc 1 113 17 is_stmt 0 view .LVU73
+ 278 0042 4FF48062 		mov	r2, #1024
+ 279 0046 9A61     		str	r2, [r3, #24]
+ 117:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+ 280              		.loc 1 117 5 is_stmt 1 view .LVU74
+ 117:Core/src/main.c ****     GPIOG->BSRR = (1U << 11U);
+ 281              		.loc 1 117 17 is_stmt 0 view .LVU75
+ 282 0048 4FF40062 		mov	r2, #2048
+ 283 004c 9A61     		str	r2, [r3, #24]
+ 118:Core/src/main.c **** }
+ 284              		.loc 1 118 1 view .LVU76
+ 285 004e 04B0     		add	sp, sp, #16
+ 286              	.LCFI3:
+ 287              		.cfi_def_cfa_offset 8
+ 288              		@ sp needed
+ 289 0050 10BD     		pop	{r4, pc}
+ 290              	.LVL10:
+ 291              	.L24:
+ 118:Core/src/main.c **** }
+ 292              		.loc 1 118 1 view .LVU77
+ 293 0052 00BF     		.align	2
+ 294              	.L23:
+ 295 0054 00000000 		.word	.LC0
+ 296 0058 00180240 		.word	1073879040
+ 297              		.cfi_endproc
+ 298              	.LFE143:
+ 300              		.section	.text.main,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	main
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	main:
+ 308              	.LFB141:
+  13:Core/src/main.c **** {
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 10
+
+
+ 309              		.loc 1 13 1 is_stmt 1 view -0
+ 310              		.cfi_startproc
+ 311              		@ Volatile: function does not return.
+ 312              		@ args = 0, pretend = 0, frame = 0
+ 313              		@ frame_needed = 0, uses_anonymous_args = 0
+ 314 0000 08B5     		push	{r3, lr}
+ 315              	.LCFI4:
+ 316              		.cfi_def_cfa_offset 8
+ 317              		.cfi_offset 3, -8
+ 318              		.cfi_offset 14, -4
+  14:Core/src/main.c ****     init_config.PSC = 216;
+ 319              		.loc 1 14 5 view .LVU79
+  14:Core/src/main.c ****     init_config.PSC = 216;
+ 320              		.loc 1 14 21 is_stmt 0 view .LVU80
+ 321 0002 0D4B     		ldr	r3, .L28
+ 322 0004 D822     		movs	r2, #216
+ 323 0006 5A80     		strh	r2, [r3, #2]	@ movhi
+  15:Core/src/main.c ****     init_config.ARR = 1000;
+ 324              		.loc 1 15 5 is_stmt 1 view .LVU81
+  15:Core/src/main.c ****     init_config.ARR = 1000;
+ 325              		.loc 1 15 21 is_stmt 0 view .LVU82
+ 326 0008 4FF47A72 		mov	r2, #1000
+ 327 000c 1A80     		strh	r2, [r3]	@ movhi
+  16:Core/src/main.c ****     SystemClock_Config();
+ 328              		.loc 1 16 5 is_stmt 1 view .LVU83
+ 329 000e FFF7FEFF 		bl	SystemClock_Config
+ 330              	.LVL11:
+  18:Core/src/main.c ****     GPIO_Config();
+ 331              		.loc 1 18 5 view .LVU84
+ 332 0012 FFF7FEFF 		bl	GPIO_Config
+ 333              	.LVL12:
+  19:Core/src/main.c ****     SPI1_Init();
+ 334              		.loc 1 19 5 view .LVU85
+ 335 0016 FFF7FEFF 		bl	SPI1_Init
+ 336              	.LVL13:
+  21:Core/src/main.c ****     GPIOG->BSRR = 0;
+ 337              		.loc 1 21 5 view .LVU86
+  21:Core/src/main.c ****     GPIOG->BSRR = 0;
+ 338              		.loc 1 21 17 is_stmt 0 view .LVU87
+ 339 001a 084B     		ldr	r3, .L28+4
+ 340 001c 0022     		movs	r2, #0
+ 341 001e 9A61     		str	r2, [r3, #24]
+  22:Core/src/main.c ****     P10_TestPixel();
+ 342              		.loc 1 22 5 is_stmt 1 view .LVU88
+ 343 0020 FFF7FEFF 		bl	P10_TestPixel
+ 344              	.LVL14:
+ 345              	.L26:
+  24:Core/src/main.c ****     while (1)
+ 346              		.loc 1 24 5 view .LVU89
+  26:Core/src/main.c ****         pixel.x = matrix_data.x_check;
+ 347              		.loc 1 26 9 view .LVU90
+  26:Core/src/main.c ****         pixel.x = matrix_data.x_check;
+ 348              		.loc 1 26 30 is_stmt 0 view .LVU91
+ 349 0024 0649     		ldr	r1, .L28+8
+ 350 0026 0A7D     		ldrb	r2, [r1, #20]	@ zero_extendqisi2
+  26:Core/src/main.c ****         pixel.x = matrix_data.x_check;
+ 351              		.loc 1 26 17 view .LVU92
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 11
+
+
+ 352 0028 064B     		ldr	r3, .L28+12
+ 353 002a 1A70     		strb	r2, [r3]
+  27:Core/src/main.c ****         pixel.y = matrix_data.y_check;
+ 354              		.loc 1 27 9 is_stmt 1 view .LVU93
+  27:Core/src/main.c ****         pixel.y = matrix_data.y_check;
+ 355              		.loc 1 27 30 is_stmt 0 view .LVU94
+ 356 002c 4A7D     		ldrb	r2, [r1, #21]	@ zero_extendqisi2
+  27:Core/src/main.c ****         pixel.y = matrix_data.y_check;
+ 357              		.loc 1 27 17 view .LVU95
+ 358 002e 5A70     		strb	r2, [r3, #1]
+  28:Core/src/main.c ****         P10_SetPixel(pixel, matrix_data.frame16);
+ 359              		.loc 1 28 9 is_stmt 1 discriminator 1 view .LVU96
+ 360 0030 1868     		ldr	r0, [r3]
+ 361 0032 FFF7FEFF 		bl	P10_SetPixel
+ 362              	.LVL15:
+  24:Core/src/main.c ****     while (1)
+ 363              		.loc 1 24 11 view .LVU97
+ 364 0036 F5E7     		b	.L26
+ 365              	.L29:
+ 366              		.align	2
+ 367              	.L28:
+ 368 0038 00000000 		.word	init_config
+ 369 003c 00180240 		.word	1073879040
+ 370 0040 00000000 		.word	matrix_data
+ 371 0044 00000000 		.word	pixel
+ 372              		.cfi_endproc
+ 373              	.LFE141:
+ 375              		.global	pixel
+ 376              		.section	.bss.pixel,"aw",%nobits
+ 377              		.align	2
+ 380              	pixel:
+ 381 0000 0000     		.space	2
+ 382              		.text
+ 383              	.Letext0:
+ 384              		.file 2 "C:/Programm/tools/xpack-arm-none-eabi-gcc-14.2.1-1.1/arm-none-eabi/include/machine/_defau
+ 385              		.file 3 "C:/Programm/tools/xpack-arm-none-eabi-gcc-14.2.1-1.1/arm-none-eabi/include/sys/_stdint.h"
+ 386              		.file 4 "CMSIS/Devices/STM32F7xx/Inc/STM32F756xx/stm32f756xx.h"
+ 387              		.file 5 "Core/inc/app_data.h"
+ 388              		.file 6 "Core/drivers/led_matrix/led_matrix.h"
+ 389              		.file 7 "Core/peripherials/inc/spi.h"
+ 390              		.file 8 "Core/peripherials/inc/gpio.h"
+ 391              		.file 9 "Core/peripherials/inc/rcc.h"
+ARM GAS  C:\Users\Asus\AppData\Local\Temp\ccte88kc.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:21     .text.SPI1_TransmitByte:00000000 $t
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:27     .text.SPI1_TransmitByte:00000000 SPI1_TransmitByte
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:63     .text.SPI1_TransmitByte:0000001c $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:68     .text.P10_WritePixel:00000000 $t
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:74     .text.P10_WritePixel:00000000 P10_WritePixel
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:104    .text.P10_WritePixel:00000018 $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:108    .text.P10_WritePixel:0000001c $t
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:195    .text.P10_WritePixel:00000080 $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:201    .rodata.P10_TestPixel.str1.4:00000000 $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:206    .text.P10_TestPixel:00000000 $t
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:212    .text.P10_TestPixel:00000000 P10_TestPixel
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:295    .text.P10_TestPixel:00000054 $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:301    .text.main:00000000 $t
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:307    .text.main:00000000 main
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:368    .text.main:00000038 $d
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:380    .bss.pixel:00000000 pixel
+C:\Users\Asus\AppData\Local\Temp\ccte88kc.s:377    .bss.pixel:00000000 $d
+
+UNDEFINED SYMBOLS
+matrix_data
+SystemClock_Config
+GPIO_Config
+SPI1_Init
+P10_SetPixel
+init_config
